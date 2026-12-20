@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,12 +10,13 @@
 <body>
     <div class="container">
         <h1>Contador do Nosso Amor</h1>
+
         <div id="contador">
-            <span id="anos">0</span> anos, 
-            <span id="meses">0</span> meses, 
-            <span id="dias">0</span> dias, 
-            <span id="horas">0</span> horas, 
-            <span id="minutos">0</span> minutos, 
+            <span id="anos">0</span> anos,
+            <span id="meses">0</span> meses,
+            <span id="dias">0</span> dias,
+            <span id="horas">0</span> horas,
+            <span id="minutos">0</span> minutos,
             <span id="segundos">0</span> segundos
         </div>
 
@@ -36,18 +38,65 @@
 
     <script>
         const dataInicio = new Date('2024-05-19T18:00:00');
-        
+
         function atualizarContador() {
             const agora = new Date();
-            const tempoDecorrido = agora - dataInicio;
 
-            const anos = Math.floor(tempoDecorrido / (1000 * 60 * 60 * 24 * 365));
-            const meses = Math.floor((tempoDecorrido % (1000 * 60 * 60 * 24 * 365)) / (1000 * 60 * 60 * 24 * 30));
-            const dias = Math.floor((tempoDecorrido % (1000 * 60 * 60 * 24 * 30)) / (1000 * 60 * 60 * 24));
-            const horas = Math.floor((tempoDecorrido % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutos = Math.floor((tempoDecorrido % (1000 * 60 * 60)) / (1000 * 60));
-            const segundos = Math.floor((tempoDecorrido % (1000 * 60)) / 1000);
+            // Converte as datas para UTC mantendo os horários locais
+            const inicio = new Date(Date.UTC(
+                dataInicio.getFullYear(),
+                dataInicio.getMonth(),
+                dataInicio.getDate(),
+                dataInicio.getHours(),
+                dataInicio.getMinutes(),
+                dataInicio.getSeconds()
+            ));
 
+            const atual = new Date(Date.UTC(
+                agora.getFullYear(),
+                agora.getMonth(),
+                agora.getDate(),
+                agora.getHours(),
+                agora.getMinutes(),
+                agora.getSeconds()
+            ));
+
+            let cursor = new Date(inicio);
+
+            // Calcula os anos completos
+            let anos = atual.getUTCFullYear() - cursor.getUTCFullYear();
+
+            cursor.setUTCFullYear(cursor.getUTCFullYear() + anos);
+
+            if (cursor > atual) {
+                anos--;
+                cursor.setUTCFullYear(cursor.getUTCFullYear() - 1);
+            }
+
+            // Calcula os meses completos
+            let meses = 0;
+
+            while (true) {
+                const proximoMes = new Date(cursor);
+                proximoMes.setUTCMonth(proximoMes.getUTCMonth() + 1);
+
+                if (proximoMes > atual) {
+                    break;
+                }
+
+                cursor = proximoMes;
+                meses++;
+            }
+
+            // Calcula o tempo restante
+            const restante = atual - cursor;
+
+            const dias = Math.floor(restante / 86400000);
+            const horas = Math.floor((restante % 86400000) / 3600000);
+            const minutos = Math.floor((restante % 3600000) / 60000);
+            const segundos = Math.floor((restante % 60000) / 1000);
+
+            // Atualiza os elementos na página
             document.getElementById('anos').textContent = anos;
             document.getElementById('meses').textContent = meses;
             document.getElementById('dias').textContent = dias;
@@ -56,6 +105,7 @@
             document.getElementById('segundos').textContent = segundos;
         }
 
+        // Carrossel de fotos
         const fotos = document.querySelectorAll('.fotos img');
         let index = 0;
 
@@ -65,13 +115,15 @@
             fotos[index].style.display = 'block';
         }
 
-        setInterval(mudarImagem, 3000); // Troca de imagem a cada 3 segundos
+        setInterval(mudarImagem, 3000);
+
         fotos.forEach((foto, i) => {
-            foto.style.display = i === 0 ? 'block' : 'none'; // Exibe apenas a primeira imagem inicialmente
+            foto.style.display = i === 0 ? 'block' : 'none';
         });
 
-        setInterval(atualizarContador, 1000);
+        // Atualização do contador
         atualizarContador();
+        setInterval(atualizarContador, 1000);
     </script>
 </body>
 </html>
